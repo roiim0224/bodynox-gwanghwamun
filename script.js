@@ -6,7 +6,7 @@
   var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSwCMATBARdnl8LRth74qt85AwzxrDImwlK9-njSuQk7za9piiVH188-rLOra_eFzlIEHUf8vkebGaq/pub?gid=1871967222&single=true&output=csv';
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   // 시트 강사 칸(O열 강사명) → 강사 소개 카드 id (index.html #coach-…)
-  var COACH_IDS = { 'MINA': 'mina', 'CHOHEE': 'chohee', 'SU-AH': 'sua', 'DORIS': 'doris', 'ROI': 'roi' };
+  var COACH_IDS = { 'MINA': 'mina', 'CHOHEE': 'chohee', 'SU-AH': 'sua', 'DORIS': 'doris', 'ROI': 'roi', 'MUGYEOM': 'mugyeom' };
 
   var SLOTS = [
     { id: 'am', name: '출근 전', sub: '06:30 · 07:30' },
@@ -115,8 +115,8 @@
       var title = el('span', 'display:flex;flex-direction:column;gap:2px');
       // "BLAZ - " 로 시작하는 수업명은 앞부분을 떼고 작은 BLAZ 표시로 보여 준다.
       var blaz = /^BLAZ\s*-\s*/i.test(x.name), nm = x.name.replace(/^BLAZ\s*-\s*/i, '');
-      // 수업명 앞에 영역(테마), 뒤에 포인트를 붙인다. 예: "체형교정 : ISO-FIT · 상체 정렬"
-      var line = el('span', 'font-size:16px;font-weight:500;word-break:keep-all', (x.theme ? x.theme + ' : ' : '') + nm);
+      // 수업명 뒤에 주제(포인트)를 붙인다. 예: "GARUDA MiX · 목·어깨·등 강화"
+      var line = el('span', 'font-size:16px;font-weight:500;word-break:keep-all', nm);
       if (blaz) line.appendChild(el('span', "margin-left:8px;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:0.14em;color:#ED4C92;vertical-align:2px", 'BLAZ'));
       if (x.point) line.appendChild(document.createTextNode(' · ' + x.point));
       title.appendChild(line);
