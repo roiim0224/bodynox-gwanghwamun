@@ -16,8 +16,8 @@ summary::-webkit-details-marker{display:none}
 details[open] .sched-more{visibility:hidden}
 @media (max-width:720px){.kakao-qr{display:none !important}}
 
-/* 강사 소개 (#coaches) — 휴대폰은 옆으로 넘기는 카드, PC는 5열 */
-.coach-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:40px;align-items:start}
+/* 강사 소개 (#coaches) — 휴대폰은 옆으로 넘기는 카드, PC는 3열×2줄 */
+.coach-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px;align-items:start}
 .coach{border:1px solid var(--ink-700);border-radius:16px;overflow:hidden;background:#2B2120;scroll-margin-top:96px}
 .coach:target{border-color:var(--magenta-400)}
 .coach img{display:block;width:100%;height:auto;aspect-ratio:720/942;object-fit:cover;background:#D4C4DA}
