@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-MQ97ETPTJG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-MQ97ETPTJG');
+</script>
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2153611785585911');
+fbq('track', 'PageView');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>결제 완료 · BODYNOX 광화문</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#231815;color:#FFF;font-family:'Noto Sans KR',sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:#ED4C92}
+.wrap{max-width:520px;margin:0 auto;padding:40px 20px 64px}
+img.logo{height:26px;display:block;margin-bottom:40px}
+.mono{font-family:'Jost',sans-serif;letter-spacing:.24em;text-transform:uppercase;font-size:12px;color:#ED4C92}
+h1{font-size:28px;line-height:1.35;margin:10px 0 12px}
+p{color:#C9C1BE;margin:0 0 8px}
+.rule{height:2px;width:40px;background:#E71873;margin:24px 0}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{padding:12px 0;border-top:1px solid #3D3334}
+.steps li:first-child{border-top:0}
+.steps b{display:block;font-weight:500}
+.steps span{color:#C9C1BE;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:999px;border:1px solid #5E5452;color:#FFF;text-decoration:none;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<img class="logo" src="/assets/logo-ink.png" alt="BODYNOX">
+<span class="mono">Payment complete</span>
+<h1>결제가 끝났어요.<br>예약은 저희가 잡아 드릴게요</h1>
+<p><b style="color:#FFF">24시간 안에</b> 담당자가 문자나 전화로 연락드려 체험 날짜를 확정해 드려요.</p>
+<div class="rule"></div>
+<ol class="steps">
+<li><b>체험 당일</b><span>수업 전 체형분석 검사(약 40분) → 그룹수업 50분 → 사우나</span></li>
+<li><b>준비물</b><span>개인 운동복만 챙겨 오세요. 수건, 샤워용품은 있어요.</span></li>
+<li><b>오시는 길</b><span>서울파이낸스센터 지하 1층 버핏그라운드 · 주차 2시간 무료</span></li>
+</ol>
+<p style="margin-top:24px;font-size:14px">급하시면 <a href="tel:010-9446-3238">010-9446-3238</a>로 연락 주세요.</p>
+<a class="btn" href="/">BODYNOX 광화문 더 알아보기</a>
+</div>
+
+<script>
+(function () {
+  // 토스 결제링크에서 결제를 마치고 이 페이지로 돌아왔을 때만 '결제 완료'를 기록한다.
+  // 이벤트 페이지에서 결제 버튼을 누른 기록(2시간 안)이 있을 때 한 번만 보내고 기록을 지운다.
+  var PRICE = 25000;
+  var raw = null;
+  try { raw = localStorage.getItem('bnx_checkout'); } catch (e) {}
+  if (!raw) return;
+  var c = {};
+  try { c = JSON.parse(raw); } catch (e) {}
+  try { localStorage.removeItem('bnx_checkout'); } catch (e) {}
+  if (!c.t || Date.now() - c.t > 2 * 60 * 60 * 1000) return;
+
+  var id = 'BNX-DEC-' + c.t;
+  if (window.fbq) fbq('track', 'Purchase', { value: PRICE, currency: 'KRW', content_name: '12월 연말 체험권', num_items: 1, persona: c.persona || '' }, { eventID: id });
+  if (window.gtag) gtag('event', 'purchase', { transaction_id: id, currency: 'KRW', value: PRICE, items: [{ item_name: '12월 연말 체험권', price: PRICE }], persona: c.persona || '' });
+})();
+</script>
+</body>
+</html>
