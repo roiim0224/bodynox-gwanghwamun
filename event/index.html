@@ -245,12 +245,17 @@ footer img{height:22px;margin-bottom:14px}
 
   // 결제 버튼을 누르면: 어느 광고(persona)·어느 버튼에서 결제를 시작했는지 기록
   links.forEach(function (a) {
-    a.addEventListener('click', function () {
-      if (!a.getAttribute('href')) return;
+    a.addEventListener('click', function (ev) {
+      var href = a.getAttribute('href');
+      if (!href) return;
       try { localStorage.setItem('bnx_checkout', JSON.stringify({ t: Date.now(), persona: persona, utm: location.search })); } catch (e) {}
       var where = a.closest('#sticky') ? 'sticky' : a.closest('#pay') ? 'pay' : 'offer';
       if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE, currency: 'KRW', content_name: ORDER_NAME, num_items: 1 });
-      if (window.gtag) gtag('event', 'begin_checkout', { currency: 'KRW', value: PRICE, items: [{ item_name: ORDER_NAME, price: PRICE }], section: where });
+      if (window.gtag) gtag('event', 'begin_checkout', { currency: 'KRW', value: PRICE, items: [{ item_name: ORDER_NAME, price: PRICE }], section: where, transport_type: 'beacon' });
+      // 바로 넘어가면 기록이 전송되기 전에 끊길 수 있어, 0.35초 뒤에 토스로 이동한다.
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1) return;
+      ev.preventDefault();
+      setTimeout(function () { location.href = href; }, 350);
     });
   });
 

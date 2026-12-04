@@ -58,18 +58,25 @@ p{color:#C9C1BE;margin:0 0 8px}
 
 <script>
 (function () {
-  // 토스 결제링크에서 결제를 마치고 이 페이지로 돌아왔을 때만 '결제 완료'를 기록한다.
-  // 이벤트 페이지에서 결제 버튼을 누른 기록(2시간 안)이 있을 때 한 번만 보내고 기록을 지운다.
+  // 토스 결제링크에서 결제를 마치고 이 페이지로 돌아오면 '결제 완료'를 한 번 기록한다.
+  // 인스타 앱 등에서는 카드사 앱을 거쳐 다른 브라우저 창으로 돌아오는 일이 많아,
+  // 결제 버튼 기록(bnx_checkout)이 없어도 기록한다. 있으면 광고(persona) 정보를 붙인다.
+  // 같은 결제가 두 번 세어지지 않게: 주문번호가 같거나, 30분 안에 이미 보냈으면 건너뛴다.
   var PRICE = 25000;
-  var raw = null;
-  try { raw = localStorage.getItem('bnx_checkout'); } catch (e) {}
-  if (!raw) return;
+  var q = new URLSearchParams(location.search);
+  var orderId = q.get('orderId') || q.get('order_id') || q.get('paymentKey') || '';
   var c = {};
-  try { c = JSON.parse(raw); } catch (e) {}
+  try { c = JSON.parse(localStorage.getItem('bnx_checkout') || '{}') || {}; } catch (e) {}
+  if (c.t && Date.now() - c.t > 2 * 60 * 60 * 1000) c = {};
   try { localStorage.removeItem('bnx_checkout'); } catch (e) {}
-  if (!c.t || Date.now() - c.t > 2 * 60 * 60 * 1000) return;
 
-  var id = 'BNX-DEC-' + c.t;
+  var sent = {};
+  try { sent = JSON.parse(localStorage.getItem('bnx_purchase_sent') || '{}') || {}; } catch (e) {}
+  if (orderId && sent.id === 'BNX-' + orderId) return;
+  if (!orderId && sent.at && Date.now() - sent.at < 30 * 60 * 1000) return;
+
+  var id = orderId ? 'BNX-' + orderId : 'BNX-DEC-' + (c.t || Date.now());
+  try { localStorage.setItem('bnx_purchase_sent', JSON.stringify({ id: id, at: Date.now() })); } catch (e) {}
   if (window.fbq) fbq('track', 'Purchase', { value: PRICE, currency: 'KRW', content_name: '12월 연말 체험권', num_items: 1, persona: c.persona || '' }, { eventID: id });
   if (window.gtag) gtag('event', 'purchase', { transaction_id: id, currency: 'KRW', value: PRICE, items: [{ item_name: '12월 연말 체험권', price: PRICE }], persona: c.persona || '' });
 })();
