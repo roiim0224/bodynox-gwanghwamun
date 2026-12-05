@@ -211,3 +211,12 @@
   loadSchedule();
   renderBooking();
 })();
+
+// 헤더 ☰ 메뉴 (휴대폰) — 누르면 열고, 메뉴 글자를 누르면 닫는다
+(function () {
+  var hdr = document.querySelector('.site-hdr'), btn = document.querySelector('.hdr-menu');
+  if (!hdr || !btn) return;
+  function set(open) { hdr.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기'); }
+  btn.addEventListener('click', function () { set(!hdr.classList.contains('menu-open')); });
+  document.querySelectorAll('.hdr-links a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+})();

@@ -35,23 +35,26 @@ fbq('track', 'PageView');
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div style="background: #231815; color: #FFFFFF; font-family: 'Noto Sans KR', sans-serif; font-size: 16px; line-height: 1.65; min-height: 100vh">
 
-<header style="position: sticky; top: 0; z-index: 10; background: #231815; border-bottom: 1px solid #3D3334">
+<header class="site-hdr" style="position: sticky; top: 0; z-index: 10; background: #231815; border-bottom: 1px solid #3D3334">
 <!-- DEC-TRIAL-BANNER 시작: 12월 체험수업 버튼. 12월이 끝나면 이 주석부터 'DEC-TRIAL-BANNER 끝'까지 지운다 -->
 <a href="/event/?utm_source=homepage&amp;utm_medium=banner&amp;utm_campaign=dec_trial&amp;utm_content=top" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; background: #E71873; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; text-align: center">12월 체험수업 신청 <span aria-hidden="true">→</span></a>
 <!-- DEC-TRIAL-BANNER 끝 -->
 <div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
 <a href="#top" style="display: inline-flex; align-items: center; min-height: 44px"><img src="assets/logo-ink.png" alt="BODYNOX" style="height: 30px; width: auto; display: block"></a>
-<nav style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<nav class="hdr-nav" style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
+<div class="hdr-links" id="hdr-links">
 <a href="#stories" style="text-decoration: none; font-size: 14px; color: #C9C1BE">회원 후기</a>
 <a href="#why" style="text-decoration: none; font-size: 14px; color: #C9C1BE">수업 알아보기</a>
 <a href="#coaches" style="text-decoration: none; font-size: 14px; color: #C9C1BE">강사</a>
 <a href="#pass" style="text-decoration: none; font-size: 14px; color: #C9C1BE">이용권</a>
+</div>
 <a href="https://map.naver.com/p/entry/place/1398430038?placePath=%2Fticket" target="_blank" rel="noopener" style="text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #03C75A; color: #FFFFFF; font-weight: 500; font-size: 14px">방문 예약</a>
+<button type="button" class="hdr-menu" aria-label="메뉴 열기" aria-expanded="false" aria-controls="hdr-links"><span></span><span></span><span></span></button>
 </nav>
 </div>
 </header>
@@ -586,6 +589,6 @@ fbq('track', 'PageView');
 
 </div>
 <script src="assets/data/schedule-fallback.js?v=16"></script>
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

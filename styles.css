@@ -40,3 +40,17 @@ details[open] .sched-more{visibility:hidden}
   .coach-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:40px -24px 0;padding:0 24px 8px;-webkit-overflow-scrolling:touch}
   .coach{flex:0 0 min(78%,300px);scroll-snap-align:start}
 }
+
+/* 헤더 — 휴대폰(720px 이하)은 로고·방문 예약·☰ 한 줄, 메뉴 글자는 ☰ 안으로 */
+.hdr-links{display:contents}
+.hdr-menu{display:none}
+@media (max-width:720px){
+  .site-hdr .hdr-nav{flex-wrap:nowrap !important;gap:8px !important}
+  .site-hdr .hdr-nav > a{padding:0 16px !important;min-height:40px !important}
+  .hdr-menu{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;padding:0;border:1px solid #5E5452;border-radius:999px;background:transparent;cursor:pointer}
+  .hdr-menu span{display:block;width:18px;height:2px;background:#FFFFFF;border-radius:2px}
+  .hdr-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:8px 24px 16px;background:var(--ink-900);border-bottom:1px solid var(--ink-700)}
+  .hdr-links a{display:flex;align-items:center;min-height:48px;font-size:16px !important;border-top:1px solid var(--ink-700)}
+  .hdr-links a:first-child{border-top:0}
+  .site-hdr.menu-open .hdr-links{display:flex}
+}
