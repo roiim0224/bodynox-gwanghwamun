@@ -137,7 +137,7 @@ footer img{height:22px;margin-bottom:14px}
 <li><span class="dot"></span><span><b>필라테스, 바레, GARUDA, 덤벨운동</b><br><span style="color:var(--soft);font-size:14px">체형교정, 근력증가, 기능성운동, 회복운동 테마가 있어요.</span></span></li>
 <li><span class="dot"></span><span><b>헬스장 · 사우나 당일 이용</b><br><span style="color:var(--soft);font-size:14px">수업 끝나고 온탕·냉탕까지</span></span></li>
 </ul>
-<a class="btn" href="https://buy.tosspayments.com/products/paymentlink_dm8zka44vemecj561y5z5e5vqrk" data-pay-link>25,000원 결제하기</a>
+<a class="btn" id="offer-btn" href="https://buy.tosspayments.com/products/paymentlink_dm8zka44vemecj561y5z5e5vqrk" data-pay-link>25,000원 결제하기</a>
 <p class="note">결제하면 24시간 안에 연락드려 날짜를 잡아 드려요</p>
 </div>
 <!-- 수업 영상: 첫 화면에서 가격·결제 버튼이 먼저 보이도록 제안 칸 아래에 둔다 (2026-12-12) -->
@@ -266,13 +266,13 @@ footer img{height:22px;margin-bottom:14px}
   // 결제 칸이 화면에 보이면 아래 고정 바를 숨긴다
   var sticky = document.getElementById('sticky');
   if ('IntersectionObserver' in window) {
-    // 첫 화면 제안 칸이나 결제 칸이 보이는 동안은 고정 바를 숨긴다 (버튼이 두 개 겹쳐 보이지 않게)
+    // 첫 화면 결제 버튼이나 결제 칸이 보이는 동안만 고정 바를 숨긴다 (작은 휴대폰에서 첫 화면 버튼이 잘리면 고정 바가 대신 보이게)
     var seen = {};
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
-      sticky.classList.toggle('off', !!(seen.offer || seen.pay));
-    }, { rootMargin: '0px 0px -20% 0px' });
-    io.observe(document.getElementById('offer'));
+      sticky.classList.toggle('off', !!(seen['offer-btn'] || seen.pay));
+    }, { rootMargin: '0px 0px -80px 0px' });
+    io.observe(document.getElementById('offer-btn'));
     io.observe(document.getElementById('pay'));
   }
 })();
