@@ -106,7 +106,7 @@ footer img{height:22px;margin-bottom:14px}
 .sticky .btn{min-height:52px;font-size:16px}
 /* 결제 신청 칸 (토스 결제위젯, 2026-12-12) */
 .sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.sheet[hidden]{display:none}
+.sheet[hidden],#co-fallback[hidden]{display:none}
 .sheet-panel{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sheet-head b{font-size:17px;font-weight:700}
@@ -238,6 +238,7 @@ footer img{height:22px;margin-bottom:14px}
 <p class="co-note">다음 화면(토스페이먼츠)에서 카드·카카오페이·네이버페이·토스페이 중 골라 결제해요.</p>
 <p class="co-error" id="co-error" role="alert"></p>
 <button type="submit" class="btn" id="co-pay" style="margin-top:8px">25,000원 결제하기</button>
+<a class="btn" id="co-fallback" hidden href="https://buy.tosspayments.com/products/paymentlink_dm8zka44vemecj561y5z5e5vqrk" style="margin-top:10px;background:transparent;border:1px solid var(--line)">기존 결제 페이지에서 결제하기</a>
 </form>
 </div>
 </div>
@@ -295,13 +296,25 @@ footer img{height:22px;margin-bottom:14px}
   }
 
   var sheet = document.getElementById('checkout'), payment = null, lastFocus = null;
+  // 토스 SDK 불러오기: 10초 안에 안 되면 실패로 보고, 기존 결제 페이지로 가는 버튼을 보여 준다.
+  var sdkPromise = null;
   function loadSdk() {
-    return new Promise(function (ok, no) {
-      if (window.TossPayments) return ok();
-      var sc = document.createElement('script'); sc.src = 'https://js.tosspayments.com/v2/standard';
-      sc.onload = ok; sc.onerror = function () { no(new Error('결제창을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')); }; document.head.appendChild(sc);
+    if (window.TossPayments) return Promise.resolve();
+    if (sdkPromise) return sdkPromise;
+    sdkPromise = new Promise(function (ok, no) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; sdkPromise = null; no(new Error('결제창을 불러오지 못했어요.')); } }, 10000);
+      var sc = document.createElement('script'); sc.src = 'https://js.tosspayments.com/v2/standard'; sc.async = true;
+      sc.onload = function () { if (!done) { done = true; clearTimeout(t); window.TossPayments ? ok() : no(new Error('결제창을 불러오지 못했어요.')); } };
+      sc.onerror = function () { if (!done) { done = true; clearTimeout(t); sdkPromise = null; no(new Error('결제창을 불러오지 못했어요.')); } };
+      document.head.appendChild(sc);
     });
+    return sdkPromise;
   }
+  function withTimeout(pr, ms, msg) {
+    return Promise.race([pr, new Promise(function (_, no) { setTimeout(function () { no(new Error(msg)); }, ms); })]);
+  }
+  if (mode) loadSdk().catch(function () {}); // 페이지를 열 때 미리 불러 둔다
   function setupPayment() {
     return loadSdk().then(function () {
       if (!payment) payment = TossPayments(CLIENT_KEYS[mode]).payment({ customerKey: TossPayments.ANONYMOUS });
@@ -312,7 +325,6 @@ footer img{height:22px;margin-bottom:14px}
   function openSheet() {
     lastFocus = document.activeElement;
     sheet.hidden = false; document.body.style.overflow = 'hidden';
-    setupPayment().catch(function () {});
     setTimeout(function () { document.getElementById('co-name').focus(); }, 50);
   }
   function closeSheet() {
@@ -339,8 +351,8 @@ footer img{height:22px;margin-bottom:14px}
     var btn = document.getElementById('co-pay'); btn.disabled = true; btn.textContent = '결제창 여는 중…';
     var order;
     setupPayment().then(function () {
-      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'create', mode: mode, name: name, phone: phone, persona: persona, utm: location.search }) });
+      return withTimeout(fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'create', mode: mode, name: name, phone: phone, persona: persona, utm: location.search }) }), 15000, '인터넷 연결이 느려요.');
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || '주문을 만들지 못했어요.'); return j; }); })
     .then(function (o) {
       order = o;
@@ -356,7 +368,8 @@ footer img{height:22px;margin-bottom:14px}
     }).catch(function (err) {
       btn.disabled = false; btn.textContent = '25,000원 결제하기';
       if (err && (err.code === 'USER_CANCEL' || err.code === 'PAY_PROCESS_CANCELED')) return;
-      showError((err && err.message) || '결제를 시작하지 못했어요. 다시 시도해 주세요.');
+      showError(((err && err.message) || '결제를 시작하지 못했어요.') + ' 다시 시도하거나 아래 버튼으로 결제해 주세요.');
+      document.getElementById('co-fallback').hidden = false;
     });
   });
 
