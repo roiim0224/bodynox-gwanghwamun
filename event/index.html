@@ -104,6 +104,21 @@ footer img{height:22px;margin-bottom:14px}
 .sticky .p{flex:0 0 auto;font-size:13px;color:var(--soft);line-height:1.3}
 .sticky .p b{display:block;font-family:'Jost',sans-serif;font-size:20px;color:#FFF;font-weight:500}
 .sticky .btn{min-height:52px;font-size:16px}
+/* 결제 신청 칸 (토스 결제위젯, 2026-12-12) */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-panel{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-head b{font-size:17px;font-weight:700}
+.sheet-close{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--soft);font-size:24px;cursor:pointer}
+.field{display:block;margin-top:14px}
+.field span{display:block;font-size:14px;color:var(--soft);margin-bottom:6px}
+.field input{width:100%;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:#FFF;font:inherit;font-size:16px;padding:0 14px}
+.field input:focus{outline:2px solid var(--magenta-t);outline-offset:1px}
+.agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;color:var(--soft);cursor:pointer}
+.agree input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--magenta)}
+.toss-box{margin-top:16px;border-radius:14px;overflow:hidden;background:#FFF}
+.co-error{color:var(--magenta-t);font-size:14px;margin:12px 0 0;min-height:1em}
 </style>
 <!-- Microsoft Clarity (화면 흐름·히트맵 분석, 입력값은 가려짐) -->
 <script>(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpbyf8ctzs");</script>
@@ -212,6 +227,21 @@ footer img{height:22px;margin-bottom:14px}
 </div>
 </footer>
 
+<!-- 결제 신청 칸: 결제 버튼을 누르면 열린다. 이름·연락처 → 토스 결제수단 → 결제하기 (2026-12-12) -->
+<div class="sheet" id="checkout" hidden role="dialog" aria-modal="true" aria-labelledby="co-title">
+<div class="sheet-panel">
+<div class="sheet-head"><b id="co-title">12월 연말 체험권 · 25,000원</b><button type="button" class="sheet-close" id="co-close" aria-label="닫기">×</button></div>
+<form id="co-form" novalidate>
+<label class="field"><span>이름</span><input id="co-name" name="name" autocomplete="name" maxlength="30" required></label>
+<label class="field"><span>휴대폰 번호 · 이 번호로 24시간 안에 연락드려 날짜를 잡아요</span><input id="co-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13" required></label>
+<label class="agree"><input type="checkbox" id="co-agree" required><span>체험 예약 연락을 위해 이름·휴대폰 번호를 받고 6개월 보관하는 데 동의해요. <a href="/privacy.html#p1" target="_blank" rel="noopener">자세히</a></span></label>
+<div class="toss-box"><div id="payment-method"></div><div id="agreement"></div></div>
+<p class="co-error" id="co-error" role="alert"></p>
+<button type="submit" class="btn" id="co-pay" style="margin-top:8px">25,000원 결제하기</button>
+</form>
+</div>
+</div>
+
 <div class="sticky" id="sticky">
 <div class="wrap">
 <div class="p">12월 연말 체험권<b>25,000원</b></div>
@@ -247,21 +277,112 @@ footer img{height:22px;margin-bottom:14px}
     document.getElementById('limit-text').textContent = '판매가 끝났어요';
   }
 
-  // 결제 버튼을 누르면: 어느 광고(persona)·어느 버튼에서 결제를 시작했는지 기록
+  // ── 결제 ────────────────────────────────────────────
+  // PAY_MODE: 'live' = 홈페이지 안 결제 칸(토스 결제위젯), 'link' = 예전 토스 결제링크로 이동.
+  // 주소에 ?paytest=1 을 붙이면 테스트 키로 결제 칸을 연다 (실제 돈이 나가지 않음).
+  var PAY_MODE = 'link';
+  var CLIENT_KEYS = { test: '[TEST_CLIENT_KEY]', live: 'live_gck_LIDJaYngro1mY2pp97Gv3ezGdRpX' };
+  var API = 'https://lmbeezcwrhfkjwvfjiww.supabase.co/functions/v1/event-trial';
+  var mode = params.get('paytest') === '1' ? 'test' : (PAY_MODE === 'live' ? 'live' : null);
+
+  function track(where) {
+    try { localStorage.setItem('bnx_checkout', JSON.stringify({ t: Date.now(), persona: persona, utm: location.search })); } catch (e) {}
+    if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE, currency: 'KRW', content_name: ORDER_NAME, num_items: 1 });
+    if (window.gtag) gtag('event', 'begin_checkout', { currency: 'KRW', value: PRICE, items: [{ item_name: ORDER_NAME, price: PRICE }], section: where, transport_type: 'beacon' });
+  }
+
+  var sheet = document.getElementById('checkout'), widgets = null, widgetsReady = null, lastFocus = null;
+  function loadSdk() {
+    return new Promise(function (ok, no) {
+      if (window.TossPayments) return ok();
+      var sc = document.createElement('script'); sc.src = 'https://js.tosspayments.com/v2/standard';
+      sc.onload = ok; sc.onerror = function () { no(new Error('sdk')); }; document.head.appendChild(sc);
+    });
+  }
+  function setupWidgets() {
+    if (widgetsReady) return widgetsReady;
+    widgetsReady = loadSdk().then(function () {
+      var tp = TossPayments(CLIENT_KEYS[mode]);
+      widgets = tp.widgets({ customerKey: TossPayments.ANONYMOUS });
+      return widgets.setAmount({ currency: 'KRW', value: PRICE });
+    }).then(function () {
+      return Promise.all([
+        widgets.renderPaymentMethods({ selector: '#payment-method', variantKey: 'DEFAULT' }),
+        widgets.renderAgreement({ selector: '#agreement', variantKey: 'AGREEMENT' })
+      ]);
+    });
+    widgetsReady.catch(function () { widgetsReady = null; showError('결제창을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); });
+    return widgetsReady;
+  }
+  function showError(m) { document.getElementById('co-error').textContent = m || ''; }
+  function openSheet() {
+    lastFocus = document.activeElement;
+    sheet.hidden = false; document.body.style.overflow = 'hidden';
+    setupWidgets();
+    setTimeout(function () { document.getElementById('co-name').focus(); }, 50);
+  }
+  function closeSheet() {
+    sheet.hidden = true; document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.getElementById('co-close').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  var phoneIn = document.getElementById('co-phone');
+  phoneIn.addEventListener('input', function () {
+    var d = phoneIn.value.replace(/\D/g, '').slice(0, 11);
+    phoneIn.value = d.length > 7 ? d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4) : d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+  });
+
+  document.getElementById('co-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    showError('');
+    var name = document.getElementById('co-name').value.trim();
+    var phone = phoneIn.value.replace(/\D/g, '');
+    if (!name) { showError('이름을 적어 주세요.'); return; }
+    if (!/^01\d{8,9}$/.test(phone)) { showError('휴대폰 번호를 확인해 주세요.'); return; }
+    if (!document.getElementById('co-agree').checked) { showError('개인정보 수집·이용에 동의해 주세요.'); return; }
+    var btn = document.getElementById('co-pay'); btn.disabled = true; btn.textContent = '결제창 여는 중…';
+    var order;
+    (widgetsReady || setupWidgets()).then(function () {
+      return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'create', mode: mode, name: name, phone: phone, persona: persona, utm: location.search }) });
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || '주문을 만들지 못했어요.'); return j; }); })
+    .then(function (o) {
+      order = o;
+      try { localStorage.setItem('bnx_checkout', JSON.stringify({ t: Date.now(), persona: persona, utm: location.search, orderId: o.orderId })); } catch (e2) {}
+      var base = location.origin + '/event/success.html' + (mode === 'test' ? '?paytest=1' : '');
+      return widgets.requestPayment({
+        orderId: o.orderId, orderName: o.orderName,
+        successUrl: base, failUrl: location.origin + '/event/?payfail=1' + (mode === 'test' ? '&paytest=1' : ''),
+        customerName: name, customerMobilePhone: phone
+      });
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = '25,000원 결제하기';
+      if (err && (err.code === 'USER_CANCEL' || err.code === 'PAY_PROCESS_CANCELED')) return;
+      showError((err && err.message) || '결제를 시작하지 못했어요. 다시 시도해 주세요.');
+    });
+  });
+
+  // 결제 버튼을 누르면: 어느 광고(persona)·어느 버튼에서 결제를 시작했는지 기록하고,
+  // 결제 칸(mode가 있을 때) 또는 토스 결제링크로 보낸다.
   links.forEach(function (a) {
     a.addEventListener('click', function (ev) {
       var href = a.getAttribute('href');
       if (!href) return;
-      try { localStorage.setItem('bnx_checkout', JSON.stringify({ t: Date.now(), persona: persona, utm: location.search })); } catch (e) {}
       var where = a.closest('#sticky') ? 'sticky' : a.closest('#pay') ? 'pay' : 'offer';
-      if (window.fbq) fbq('track', 'InitiateCheckout', { value: PRICE, currency: 'KRW', content_name: ORDER_NAME, num_items: 1 });
-      if (window.gtag) gtag('event', 'begin_checkout', { currency: 'KRW', value: PRICE, items: [{ item_name: ORDER_NAME, price: PRICE }], section: where, transport_type: 'beacon' });
+      track(where);
+      if (mode) { ev.preventDefault(); openSheet(); return; }
       // 바로 넘어가면 기록이 전송되기 전에 끊길 수 있어, 0.35초 뒤에 토스로 이동한다.
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1) return;
       ev.preventDefault();
       setTimeout(function () { location.href = href; }, 350);
     });
   });
+  if (params.get('payfail') === '1') {
+    var m = params.get('message');
+    setTimeout(function () { if (mode) { openSheet(); showError(m ? '결제가 끝나지 않았어요: ' + m : '결제가 끝나지 않았어요. 다시 시도해 주세요.'); } }, 300);
+  }
 
   // 결제 칸이 화면에 보이면 아래 고정 바를 숨긴다
   var sticky = document.getElementById('sticky');
