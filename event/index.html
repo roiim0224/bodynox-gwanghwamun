@@ -284,7 +284,9 @@ footer img{height:22px;margin-bottom:14px}
   // 토스 상점아이디 link_bhomenaan(링크페이와 같은 MID)의 'API 개별 연동 키' — 결제창 방식. 클라이언트 키는 공개용.
   var CLIENT_KEYS = { test: '[TEST_CK_link_bhomenaan]', live: 'live_ck_mBZ1gQ4YVXb9yLGyRE2x8l2KPoqN' };
   var API = 'https://lmbeezcwrhfkjwvfjiww.supabase.co/functions/v1/event-trial';
-  var mode = params.get('paytest') === '1' ? 'test' : (PAY_MODE === 'live' ? 'live' : null);
+  // ?paytest=live : 손님에게 켜기 전, 대표가 실제 키로 결제 1건을 해 보고 상점관리자에서 취소하는 확인용.
+  var pt = params.get('paytest');
+  var mode = pt === '1' ? 'test' : (pt === 'live' || PAY_MODE === 'live') ? 'live' : null;
 
   function track(where) {
     try { localStorage.setItem('bnx_checkout', JSON.stringify({ t: Date.now(), persona: persona, utm: location.search })); } catch (e) {}
@@ -343,12 +345,12 @@ footer img{height:22px;margin-bottom:14px}
     .then(function (o) {
       order = o;
       try { localStorage.setItem('bnx_checkout', JSON.stringify({ t: Date.now(), persona: persona, utm: location.search, orderId: o.orderId })); } catch (e2) {}
-      var base = location.origin + '/event/success.html' + (mode === 'test' ? '?paytest=1' : '');
+      var base = location.origin + '/event/success.html';
       return payment.requestPayment({
         method: 'CARD', amount: { currency: 'KRW', value: o.amount },
         orderId: o.orderId, orderName: o.orderName,
         card: { flowMode: 'DEFAULT', useEscrow: false, useCardPoint: false, useAppCardOnly: false },
-        successUrl: base, failUrl: location.origin + '/event/?payfail=1' + (mode === 'test' ? '&paytest=1' : ''),
+        successUrl: base, failUrl: location.origin + '/event/?payfail=1' + (pt ? '&paytest=' + pt : ''),
         customerName: name, customerMobilePhone: phone
       });
     }).catch(function (err) {
