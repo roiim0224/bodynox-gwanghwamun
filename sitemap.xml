@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.bodynox.co.kr/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
   </url>
   <url>
@@ -14,5 +14,20 @@
     <loc>https://www.bodynox.co.kr/privacy.html</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.bodynox.co.kr/private-pilates/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.bodynox.co.kr/rehabilitation/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.bodynox.co.kr/body-analysis/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
   </url>
 </urlset>
