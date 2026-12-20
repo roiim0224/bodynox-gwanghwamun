@@ -14,12 +14,13 @@
     { id: 'pm', name: '퇴근 후', sub: '17:30 · 18:30 · 19:30' },
     { id: 'sat', name: '토요일', sub: '11:00' }
   ];
+  var BANDS = [{ id: 'all', name: '전체', from: '00', to: '24' }, { id: 'am', name: '출근 전', from: '00', to: '09' }, { id: 'noon', name: '점심', from: '09', to: '15' }, { id: 'pm', name: '퇴근 후', from: '15', to: '24' }];
   var EXP = [{ id: 'yes', name: '네, 해 봤어요' }, { id: 'no', name: '처음이에요' }];
   var PAIN = [{ id: 'no', name: '없어요' }, { id: 'yes', name: '있어요' }];
 
   var ON = { border: '#E71873', bg: 'rgba(231,24,115,0.12)' };
   var OFF = { border: '#5E5452', bg: 'transparent' };
-  var state = { week: null, day: null, slot: null, exp: null, pain: null };
+  var state = { band: 'all', week: null, day: null, slot: null, exp: null, pain: null };
   var schedule = [];
 
   function el(tag, style, text) {
@@ -63,10 +64,12 @@
   function toDate(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function monday(d) { var m = new Date(d); m.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return m; }
+  // 일요일에는 지난 수업 대신 다음 날 시작하는 주를 먼저 보여 준다.
+  function firstMonday() { var d = new Date(); if (d.getDay() === 0) d.setDate(d.getDate() + 1); return key(monday(d)); }
   function md(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
 
   function weeks() {
-    var thisMon = key(monday(new Date())), seen = {};
+    var thisMon = firstMonday(), seen = {};
     schedule.forEach(function (x) { seen[key(monday(toDate(x.date)))] = true; });
     var all = Object.keys(seen).sort(), upcoming = all.filter(function (w) { return w >= thisMon; });
     return upcoming.length ? upcoming : all.slice(-1);
@@ -78,11 +81,11 @@
     empty.hidden = ws.length > 0; list.hidden = dbox.hidden = !ws.length;
     if (!ws.length) { wbox.textContent = ''; return; }
     if (ws.indexOf(state.week) < 0) { state.week = ws[0]; state.day = null; }
-    var thisMon = key(monday(new Date()));
+    var thisMon = firstMonday();
     wbox.textContent = '';
     ws.forEach(function (w) {
       var m = toDate(w), sat = new Date(m); sat.setDate(m.getDate() + 5);
-      var label = (w === thisMon ? '이번 주' : '') + (w === thisMon ? ' · ' : '') + md(m) + ' ~ ' + md(sat);
+      var label = (w === thisMon ? (new Date().getDay() === 0 ? '다음 주' : '이번 주') : '') + (w === thisMon ? ' · ' : '') + md(m) + ' ~ ' + md(sat);
       var b = el('button', 'min-height:44px;padding:0 18px;border-radius:999px;font-family:inherit;font-size:14px;cursor:pointer;border:1px solid;color:#FFFFFF', label);
       b.type = 'button'; paint(b, w === state.week);
       b.addEventListener('click', function () { state.week = w; state.day = null; renderSchedule(); });
@@ -107,11 +110,25 @@
       b.addEventListener('click', function () { state.day = k; renderSchedule(); });
       dbox.appendChild(b);
     });
+    // 시간대 고르기: 출근 전 / 점심 / 퇴근 후
+    var bands = document.getElementById('sched-bands');
+    if (bands) {
+      bands.textContent = '';
+      BANDS.forEach(function (o) {
+        var b = el('button', 'min-height:44px;padding:0 18px;border-radius:999px;font-family:inherit;font-size:14px;cursor:pointer;border:1px solid;color:#FFFFFF', o.name);
+        b.type = 'button'; paint(b, o.id === state.band);
+        b.addEventListener('click', function () { state.band = o.id; renderSchedule(); });
+        bands.appendChild(b);
+      });
+    }
+    var band = BANDS.filter(function (o) { return o.id === state.band; })[0];
+    var shown = (byDay[state.day] || []).filter(function (x) { return x.start >= band.from && x.start < band.to; });
     list.textContent = '';
-    (byDay[state.day] || []).slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; }).forEach(function (x) {
+    if (!shown.length) list.appendChild(el('p', 'margin:0;padding:20px 4px;border-top:1px solid #3D3334;color:#C9C1BE', '이 날은 ' + band.name + ' 수업이 없어요. 다른 요일이나 시간대를 골라 주세요.'));
+    shown.slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; }).forEach(function (x) {
       var item = el('details', 'border-top:1px solid #3D3334');
-      var sum = el('summary', 'list-style:none;cursor:pointer;min-height:64px;padding:16px 4px;display:grid;grid-template-columns:96px 1fr auto;gap:8px 16px;align-items:center');
-      sum.appendChild(el('span', "font-family:'Jost',sans-serif;font-size:17px;font-weight:500", x.start + (x.end ? '–' + x.end : '')));
+      var sum = el('summary', 'list-style:none;cursor:pointer;min-height:64px;padding:16px 4px;display:grid;grid-template-columns:104px 1fr auto;gap:8px 16px;align-items:center');
+      sum.appendChild(el('span', "font-family:'Jost',sans-serif;font-size:17px;font-weight:500;white-space:nowrap", x.start + (x.end ? '–' + x.end : '')));
       var title = el('span', 'display:flex;flex-direction:column;gap:2px');
       // "BLAZ - " 로 시작하는 수업명은 앞부분을 떼고 작은 BLAZ 표시로 보여 준다.
       var blaz = /^BLAZ\s*-\s*/i.test(x.name), nm = x.name.replace(/^BLAZ\s*-\s*/i, '');
@@ -124,7 +141,7 @@
         // 강사 소개 카드가 있는 강사는 이름을 누르면 그 카드로 이동한다.
         var cid = COACH_IDS[x.teacher.toUpperCase()];
         var who = el(cid ? 'a' : 'span', "font-family:'Jost',sans-serif;font-size:12px;letter-spacing:0.12em;color:#A39895", x.teacher);
-        if (cid) { who.href = '#coach-' + cid; who.className = 'sched-coach'; }
+        if (cid) { who.href = '/#coach-' + cid; who.className = 'sched-coach'; }
         title.appendChild(who);
       }
       sum.appendChild(title);
@@ -189,34 +206,6 @@
     v.addEventListener('click', toggle);
   });
 
-  // ── 전환 기록: 네이버 예약 · 카카오톡 · 전화 버튼 클릭 ──
-  // GA4 이벤트 이름: book_naver / contact_kakao / contact_phone (위치는 section 값으로 구분). 메타 픽셀에도 함께 보낸다.
-  // 메타 픽셀 표준 이벤트: 네이버 예약 = Schedule, 카카오톡·전화 = Contact
-  var META = { book_naver: 'Schedule', contact_kakao: 'Contact', contact_phone: 'Contact' };
-  function track(name, params) {
-    if (typeof window.gtag === 'function') window.gtag('event', name, params);
-    if (typeof window.fbq === 'function' && META[name]) window.fbq('track', META[name], { content_name: name, content_category: params.section });
-  }
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]');
-    if (!a) return;
-    var href = a.getAttribute('href'), sec = a.closest('section, header, footer');
-    var where = sec ? (sec.id || sec.tagName.toLowerCase()) : 'page';
-    var name = /map\.naver\.com|booking\.naver\.com/.test(href) && /ticket/.test(href) ? 'book_naver'
-      : /open\.kakao\.com|pf\.kakao\.com/.test(href) ? 'contact_kakao'
-      : /^tel:/.test(href) ? 'contact_phone' : null;
-    if (name) track(name, { section: where, link_text: (a.textContent || '').trim().slice(0, 40) });
-  });
-
-  loadSchedule();
-  renderBooking();
-})();
-
-// 헤더 ☰ 메뉴 (휴대폰) — 누르면 열고, 메뉴 글자를 누르면 닫는다
-(function () {
-  var hdr = document.querySelector('.site-hdr'), btn = document.querySelector('.hdr-menu');
-  if (!hdr || !btn) return;
-  function set(open) { hdr.classList.toggle('menu-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기'); }
-  btn.addEventListener('click', function () { set(!hdr.classList.contains('menu-open')); });
-  document.querySelectorAll('.hdr-links a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+  if (document.getElementById('sched-weeks')) loadSchedule();
+  if (document.getElementById('opt-slot')) renderBooking();
 })();

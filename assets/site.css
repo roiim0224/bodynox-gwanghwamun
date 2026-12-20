@@ -1,0 +1,153 @@
+/* 2027-01 개편 공통: 메뉴, 첫 화면, 가격표, 커스텀 계산기, 오시는 길, AI 상담, 휴대폰 아래 단추 */
+body{word-break:keep-all;overflow-wrap:anywhere}
+section[id]{scroll-margin-top:68px}
+.num-en{font-family:'Jost',sans-serif}
+.hdr-in{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hdr-in .logo{display:inline-flex;align-items:center;min-height:44px}
+.hdr-in .logo img{height:30px;width:auto;display:block}
+.site-hdr{position:sticky;top:0;z-index:10;background:#231815;border-bottom:1px solid #3D3334}
+.site-hdr .hdr-nav{display:flex;align-items:center;gap:24px}
+.hdr-links a{color:#C9C1BE;font-size:14px;text-decoration:none}
+.hdr-links a:hover,.hdr-links a[aria-current]{color:#FFFFFF}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 28px;border:0;border-radius:999px;font-family:inherit;font-size:16px;font-weight:500;text-decoration:none;box-sizing:border-box;cursor:pointer;text-align:center}
+.btn-main{background:#E71873;color:#FFFFFF}
+.btn-naver{background:#03C75A;color:#FFFFFF}
+.btn-kakao{background:#FEE500;color:#191919}
+.btn-kakao:hover{color:#191919}
+.btn-line{border:1px solid #5E5452;background:transparent;color:#FFFFFF;font-weight:400}
+.btn-sm{min-height:44px;padding:0 20px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* 첫 화면 */
+.hero{max-width:1200px;margin:0 auto;padding:48px 24px 72px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.hero h1{margin:16px 0 0;font-size:clamp(38px,5.4vw,68px);font-weight:300;line-height:1.16;letter-spacing:-.03em}
+.hero .sum{margin:20px 0 0;font-size:18px;font-weight:300;line-height:1.7;color:#C9C1BE}
+.hero .row{margin-top:28px}
+.hero-price{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:28px 0 0;border-top:1px solid #5E5452;border-bottom:1px solid #5E5452}
+.hero-price div{padding:14px 12px 14px 0}
+.hero-price div+div{border-left:1px solid #3D3334;padding-left:16px}
+.hero-price dt{font-size:13px;color:#A39895}
+.hero-price dd{margin:2px 0 0;font-size:20px;font-weight:500;white-space:nowrap}
+.hero-price small{display:block;font-size:12px;font-weight:400;color:#A39895;white-space:normal}
+.hero-media{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:1/1}
+.hero-media video{display:block;width:100%;height:100%;object-fit:cover}
+.hero-media span{position:absolute;left:16px;bottom:16px;padding:6px 12px;border-radius:999px;background:rgba(35,24,21,.78);font-size:13px}
+
+/* 칸 공통 */
+.sec{border-top:1px solid #3D3334}
+.sec-in{max-width:1200px;margin:0 auto;padding:88px 24px 80px}
+.sec h2,.sub .sec h2{margin:16px 0 0;font-size:clamp(26px,3.4vw,40px);font-weight:300;line-height:1.3}
+.sec .desc{margin:18px 0 0;max-width:660px;color:#C9C1BE}
+.small{font-size:13px;color:#A39895}
+
+/* 가격표 */
+.ptable{width:100%;margin-top:32px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ptable caption{text-align:left;font-size:19px;font-weight:500;padding-bottom:12px}
+.ptable th,.ptable td{padding:16px 12px 16px 0;border-top:1px solid #3D3334;text-align:right;font-weight:400}
+.ptable tr>:first-child{text-align:left}
+.ptable tr>:last-child{padding-right:0}
+.ptable thead th{border-top:0;padding-top:0;padding-bottom:10px;font-size:13px;color:#A39895}
+.ptable tbody th{font-size:17px;font-weight:500}
+.ptable tbody th small{display:block;font-size:12px;font-weight:400;color:#A39895}
+.ptable tbody th small.pick{color:#ED4C92}
+.ptable td{color:#C9C1BE;font-size:15px}
+.ptable td.won{color:#FFFFFF;font-size:18px;font-weight:500;white-space:nowrap}
+.ptables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 56px}
+
+/* 커스텀 계산기 */
+.calc{margin-top:36px;border:1px solid #5E5452;border-radius:20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);overflow:hidden}
+.calc-pick{padding:32px;display:flex;flex-direction:column;gap:26px}
+.calc fieldset{margin:0;padding:0;border:0;min-width:0}
+.calc legend{padding:0;margin-bottom:10px;font-size:15px;font-weight:500}
+.calc .opts{display:flex;gap:8px}
+.calc .opts button{flex:1;min-height:48px;padding:0 4px;border:1px solid #5E5452;border-radius:12px;background:transparent;color:#FFFFFF;font:inherit;font-size:15px;cursor:pointer}
+.calc .opts button[aria-pressed=true]{border-color:#E71873;background:rgba(231,24,115,.14)}
+.calc .weeks{display:flex;align-items:center;gap:16px}
+.calc .weeks output{min-width:52px;font-size:20px;font-weight:500;text-align:right}
+.calc input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:#E71873;background:transparent}
+.calc-out{padding:32px;background:#2B2120;display:flex;flex-direction:column;gap:6px}
+.calc-out .plan{font-size:15px;color:#C9C1BE}
+.calc-out .price{font-size:clamp(32px,4vw,44px);font-weight:400;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.calc-out .tip{margin:14px 0 0;padding-top:14px;border-top:1px solid #5E5452;font-size:15px;color:#E9E3E1;max-width:none}
+.calc-out .tip b{font-weight:500;color:#FFFFFF}
+.calc-out .row{margin-top:auto;padding-top:20px}
+
+/* 오시는 길 */
+.visit{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;margin-top:36px;align-items:start}
+.way{margin:0;padding:0;list-style:none;counter-reset:w;border-top:1px solid #3D3334}
+.way li{counter-increment:w;display:flex;gap:18px;padding:16px 0;border-bottom:1px solid #3D3334}
+.way li::before{content:counter(w);min-width:16px;font-family:'Jost',sans-serif;font-weight:500;color:#ED4C92}
+.way b{display:block;font-weight:500}
+.way span{color:#C9C1BE;font-size:15px}
+.photo-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:4/3;border:1px dashed #5E5452;border-radius:16px;color:#A39895;font-size:14px;text-align:center;padding:16px;box-sizing:border-box}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 20px;margin:24px 0 0;font-size:15px}
+.facts dt{color:#A39895}
+.facts dd{margin:0;color:#E9E3E1}
+
+/* 체험·시간대 카드 */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.tcard{border:1px solid #3D3334;border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:8px}
+.tcard.hl{border-color:#E71873}
+.tcard h3{margin:0;font-size:19px;font-weight:500}
+.tcard .big{font-size:28px;font-weight:400;font-variant-numeric:tabular-nums}
+.tcard p{margin:0;font-size:15px;color:#C9C1BE}
+.tcard .btn{margin-top:auto}
+.tcard .gap{height:8px}
+
+/* AI 상담 */
+.ai-float{position:fixed;right:24px;bottom:24px;z-index:20;background:#FFFFFF;color:#231815}
+.ai-float:hover{color:#231815}
+.ai{position:fixed;right:24px;bottom:24px;z-index:40;width:min(400px,calc(100vw - 32px));height:min(620px,calc(100dvh - 48px));display:flex;flex-direction:column;background:#F4F1EA;color:#231815;border-radius:20px;overflow:hidden;font-family:'Noto Sans KR',sans-serif;font-size:15px;line-height:1.6}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 10px 12px 20px;background:#231815;color:#FFFFFF;border:1px solid #5E5452;border-bottom:0;border-radius:20px 20px 0 0}
+.ai-head b{font-weight:500}
+.ai-head small{display:block;font-size:12px;color:#C9C1BE}
+.ai-head button{width:44px;height:44px;border:0;background:transparent;color:#FFFFFF;font-size:24px;line-height:1;cursor:pointer}
+.ai-log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.ai-log p{margin:0;max-width:86%;padding:10px 14px;border-radius:14px;background:#FFFFFF;white-space:pre-line}
+.ai-log p.me{align-self:flex-end;background:#231815;color:#FFFFFF}
+.ai-log .acts{display:flex;flex-wrap:wrap;gap:8px}
+.ai-log .acts .btn-line{color:#231815}
+.ai-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;border-top:1px solid #D8D1C7}
+.ai-chips button{flex:none;min-height:44px;padding:0 14px;border:1px solid #A39895;border-radius:999px;background:transparent;color:#231815;font:inherit;font-size:14px;cursor:pointer}
+.ai form{display:flex;gap:8px;padding:10px 18px 8px}
+.ai input{flex:1;min-width:0;min-height:44px;padding:0 14px;border:1px solid #A39895;border-radius:12px;background:#FFFFFF;color:#231815;font:inherit;font-size:16px;box-sizing:border-box}
+.ai form button{min-width:60px;min-height:44px;border:0;border-radius:12px;background:#231815;color:#FFFFFF;font:inherit;cursor:pointer}
+.ai-note{margin:0;padding:0 18px 14px;font-size:12px;color:#5E5452}
+
+/* 휴대폰 아래 단추 */
+.dock{display:none}
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:32px}
+  .hero-media{aspect-ratio:4/3}
+  .calc,.visit,.ptables{grid-template-columns:minmax(0,1fr)}
+  .trio{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:980px){
+  .site-hdr .hdr-nav{gap:8px}
+  .hdr-menu{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:44px;height:44px;padding:0;border:1px solid #5E5452;border-radius:999px;background:transparent;cursor:pointer}
+  .hdr-menu span{display:block;width:18px;height:2px;background:#FFFFFF;border-radius:2px}
+  .hdr-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:8px 24px 16px;background:#231815;border-bottom:1px solid #3D3334}
+  .hdr-links a{display:flex;align-items:center;min-height:48px;font-size:16px;border-top:1px solid #3D3334}
+  .hdr-links a:first-child{border-top:0}
+  .site-hdr.menu-open .hdr-links{display:flex}
+}
+@media (max-width:720px){
+  .sec-in{padding:64px 24px 60px}
+  .hero .btn{flex:1 1 100%}
+  .hero-price dd{font-size:17px}
+  .hero-price div+div{padding-left:12px}
+  .calc-pick,.calc-out{padding:24px 20px}
+  .ptable th,.ptable td{padding-right:8px}
+  .ptable td.won{font-size:16px}
+  .ptable td{font-size:14px}
+  .ai-float{display:none}
+  .dock{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#231815;border-top:1px solid #3D3334}
+  .dock .btn{flex:1;min-height:48px;padding:0 12px;font-size:15px}
+  body{padding-bottom:70px}
+  .ai{right:0;left:0;bottom:0;width:100%;height:min(86dvh,640px);border-radius:20px 20px 0 0}
+}
+@media (max-width:720px){
+  .site-hdr .hdr-nav > .btn{display:none}   /* 아래 고정 단추와 겹치지 않게 */
+  #sched-days{display:grid !important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px !important}
+  #sched-days button{min-width:0 !important;padding:6px 0 !important}
+}
