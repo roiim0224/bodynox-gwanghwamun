@@ -27,7 +27,9 @@
           : s.kind === 'private' && q[0] <= 4 ? '필라테스가 처음이면 <b>3회 Starter 210,000원</b>으로 먼저 시작할 수 있어요.'
           : q[4] ? won(q[4][1] - q[1]) + '을 더하면 <b>' + pass(q[4]) + '</b>을 이용할 수 있어요.' : '';
         html = '<span class="plan">' + plan + ' = 모두 ' + q[0] + '회</span><span class="price">' + won(q[1]) + '</span>' +
-          '<span class="plan">1회당 ' + won(Math.round(q[1] / q[0])) + ' · 이용기간 ' + q[2] + '일</span>' + (tip ? '<p class="tip">' + tip + '</p>' : '');
+          (s.kind === 'group' && s.per === 1
+            ? '<span class="plan">필라테스 ' + q[0] + '회 + ' + q[2] + '일 헬스·사우나·탕 · 하루 약 ' + won(Math.round(q[1] / q[2] / 100) * 100) + '</span>'
+            : '<span class="plan">1회당 ' + won(Math.round(q[1] / q[0])) + ' · 이용기간 ' + q[2] + '일</span>') + (tip ? '<p class="tip">' + tip + '</p>' : '');
       }
       res.innerHTML = html + '<div class="row"><a class="btn btn-sm btn-kakao" href="https://open.kakao.com/o/sGFn0dRi" target="_blank" rel="noopener">이 계획으로 상담하기</a><button type="button" class="btn btn-sm btn-line" data-ai-open>AI에게 묻기</button></div>';
     }
