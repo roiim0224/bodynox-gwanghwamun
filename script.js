@@ -6,7 +6,7 @@
   var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSwCMATBARdnl8LRth74qt85AwzxrDImwlK9-njSuQk7za9piiVH188-rLOra_eFzlIEHUf8vkebGaq/pub?gid=1871967222&single=true&output=csv';
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   // 시트 강사 칸(O열 강사명) → 강사 소개 카드 id (index.html #coach-…)
-  var COACH_IDS = { 'MINA': 'mina', 'CHOHEE': 'chohee', 'SU-AH': 'sua', 'DORIS': 'doris', 'ROI': 'roi', 'MUGYEOM': 'mugyeom' };
+  var COACH_IDS = { 'MINA': 'mina', 'CHOHEE': 'chohee', 'SU-AH': 'sua', 'DORIS': 'doris', 'ROI': 'roi', 'MUGYEOM': 'mugyeom', 'REMIN': 'remin' };
 
   var SLOTS = [
     { id: 'am', name: '출근 전', sub: '06:30 · 07:30' },
